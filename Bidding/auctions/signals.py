@@ -9,10 +9,10 @@ def update_auction_winner(sender, instance, created, **kwargs):
     if created:
         auction = instance.item
         # Check if auction has ended
-        if timezone.now() >= auction.end_time and auction.status == 'active':
+        if timezone.now() >= auction.end_time and auction.status in ['active', 'extended']:
             auction.status = 'closed'
             # Set the highest bidder as winner
-            highest_bid = auction.bids.order_by('-amount').first()
+            highest_bid = auction.bids.filter(is_deleted=False).order_by('-amount').first()
             if highest_bid:
                 auction.winner = highest_bid.bidder
             auction.save()

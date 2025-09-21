@@ -42,7 +42,7 @@
                             <small class="text-muted">Starting Price: ${{ auction.starting_price }}</small>
                         </p>
                         
-                        {% if auction.status == 'active' %}
+                        {% if auction.is_active %}
                         <span class="badge bg-success">Active</span>
                         {% elif auction.status == 'closed' %}
                         <span class="badge bg-secondary">Closed</span>
@@ -82,7 +82,7 @@
                             {% endif %}
 
                             <!-- Extend Button - Only for active auctions -->
-                            {% if auction.status == 'active' and auction.can_extend_time %}
+                            {% if auction.is_active and auction.can_extend_time %}
                             <a href="{% url 'extend_auction_time' auction.pk %}" class="btn btn-warning btn-sm ms-1">
                                 <i class="fas fa-clock"></i> Extend
                             </a>
@@ -129,7 +129,7 @@
                             <small class="text-muted">Seller: {{ auction.seller.username }}</small>
                         </p>
 
-                        {% if auction.status == 'active' %}
+                        {% if auction.is_active %}
                         <span class="badge bg-success">Active</span>
                         {% else %}
                         <span class="badge bg-secondary">{{ auction.get_status_display }}</span>

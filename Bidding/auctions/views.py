@@ -13,7 +13,7 @@ from .forms import AuctionItemForm, BidForm, ExtendTimeForm
 def auto_close_expired_auctions():
     """Helper function to auto-close expired auctions"""
     expired_auctions = AuctionItem.objects.filter(
-        status='active',
+        status__in=['active', 'extended'],
         end_time__lte=timezone.now()
     )
     
@@ -33,14 +33,14 @@ def home(request):
     
     # Get active auctions
     active_auctions = AuctionItem.objects.filter(
-        status='active',
+        status__in=['active', 'extended'],
         end_time__gt=timezone.now()
     ).order_by('-created_at')[:6]
     
     categories = Category.objects.all()
     
     # Get some statistics
-    total_auctions = AuctionItem.objects.filter(status='active').count()
+    total_auctions = AuctionItem.objects.filter(status__in=['active', 'extended']).count()
     total_bids = Bid.objects.filter(is_deleted=False).count()
     
     context = {
@@ -58,7 +58,7 @@ def auction_list(request):
     
     # Get active auctions
     auctions = AuctionItem.objects.filter(
-        status='active',
+        status__in=['active', 'extended'],
         end_time__gt=timezone.now()
     ).order_by('-created_at')
     
@@ -315,7 +315,7 @@ def get_auction_status(request, pk):
     auction = get_object_or_404(AuctionItem, pk=pk)
     
     # Auto-close if expired
-    if auction.status == 'active' and timezone.now() >= auction.end_time:
+    if auction.status in ['active', 'extended'] and timezone.now() >= auction.end_time:
         auction.status = 'closed'
         highest_bid = auction.bids.filter(is_deleted=False).order_by('-amount').first()
         if highest_bid:
@@ -370,7 +370,7 @@ def manage_auction(request, pk):
                 messages.success(request, 'Image updated successfully!')
         
         elif action == 'end_auction':
-            if auction.status == 'active':
+            if auction.status in ['active', 'extended']:
                 auction.status = 'closed'
                 highest_bid = auction.bids.filter(is_deleted=False).order_by('-amount').first()
                 if highest_bid:
@@ -378,7 +378,7 @@ def manage_auction(request, pk):
                 auction.save()
                 messages.success(request, 'Auction ended successfully!')
             else:
-                messages.error(request, 'Can only end active auctions.')
+                messages.error(request, 'Can only end active or extended auctions.')
         
         return redirect('auction_detail', pk=pk)
     

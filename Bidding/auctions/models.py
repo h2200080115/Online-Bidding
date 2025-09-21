@@ -43,7 +43,7 @@ class AuctionItem(models.Model):
         return reverse('auction_detail', kwargs={'pk': self.pk})
     
     def is_active(self):
-        return self.status == 'active' and timezone.now() < self.end_time
+        return self.status in ('active', 'extended') and timezone.now() < self.end_time
     
     def time_remaining(self):
         if self.end_time > timezone.now():
@@ -59,7 +59,7 @@ class AuctionItem(models.Model):
         self.save()
     
     def can_extend_time(self):
-        return self.status == 'active' and self.time_extensions < 3
+        return self.status in ('active', 'extended') and self.time_extensions < 3
     def can_be_managed_by_seller(self):
         """Check if auction can be managed by seller"""
         # Sellers can always manage their auctions, but some actions may be restricted
@@ -67,7 +67,7 @@ class AuctionItem(models.Model):
 
     def can_be_ended_early(self):
         """Check if auction can be ended early by seller"""
-        return self.status == 'active'
+        return self.status in ('active', 'extended')
 
     def can_modify_description(self):
         """Check if description can be modified"""

@@ -9,13 +9,13 @@ class Command(BaseCommand):
         now = timezone.now()
         expired_auctions = AuctionItem.objects.filter(
             end_time__lte=now,
-            status='active'
+            status__in=['active', 'extended']
         )
         
         for auction in expired_auctions:
             auction.status = 'closed'
             # Find the highest bidder
-            highest_bid = auction.bids.order_by('-amount').first()
+            highest_bid = auction.bids.filter(is_deleted=False).order_by('-amount').first()
             if highest_bid:
                 auction.winner = highest_bid.bidder
             auction.save()

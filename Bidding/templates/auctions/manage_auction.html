@@ -17,7 +17,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <strong>Status:</strong> 
-                                {% if auction.status == 'active' %}
+                                {% if auction.is_active %}
                                     <span class="badge bg-success">Active</span>
                                 {% elif auction.status == 'closed' %}
                                     <span class="badge bg-secondary">Closed</span>
@@ -110,14 +110,14 @@
                     </a>
 
                     <!-- End Auction -->
-                    {% if auction.status == 'active' %}
+                    {% if auction.is_active %}
                     <button type="button" class="btn btn-warning w-100 mb-2" data-bs-toggle="modal" data-bs-target="#endAuctionModal">
                         <i class="fas fa-stop"></i> End Auction Now
                     </button>
                     {% endif %}
 
                     <!-- Extend Time -->
-                    {% if auction.status == 'active' and auction.can_extend_time %}
+                    {% if auction.is_active and auction.can_extend_time %}
                     <a href="{% url 'extend_auction_time' auction.pk %}" class="btn btn-info w-100 mb-2">
                         <i class="fas fa-clock"></i> Extend Time
                     </a>

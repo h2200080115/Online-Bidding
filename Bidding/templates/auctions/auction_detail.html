@@ -95,7 +95,7 @@
                 {% endif %}
                 
                 <!-- Live Countdown Timer -->
-                {% if auction.status == 'active' %}
+                {% if auction.is_active %}
                 <div class="alert alert-warning">
                     <i class="fas fa-clock"></i> 
                     <strong>Time Remaining:</strong><br>
@@ -135,7 +135,7 @@
                 {% endif %}
                 
                 <!-- Extend Time Button -->
-                {% if auction.status == 'active' and auction.can_extend_time %}
+                {% if auction.is_active and auction.can_extend_time %}
                 <a href="{% url 'extend_auction_time' auction.pk %}" class="btn btn-warning btn-sm w-100">
                     <i class="fas fa-clock"></i> Extend Time
                 </a>
@@ -145,7 +145,7 @@
         {% endif %}
         
         <!-- Bidding Section -->
-        {% if user.is_authenticated and auction.status == 'active' and user != auction.seller %}
+        {% if user.is_authenticated and auction.is_active and user != auction.seller %}
         <div class="card mb-4">
             <div class="card-header">
                 <h5><i class="fas fa-gavel"></i> Place Your Bid</h5>
